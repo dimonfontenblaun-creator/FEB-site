@@ -41,6 +41,7 @@ export function createAcademy(host) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xe9dfca, roughness: .88, map: grain, bumpMap: grain, bumpScale: .018 });
   const paleStone = new THREE.MeshStandardMaterial({ color: 0xf3ead9, roughness: .9, map: grain });
   const lowerStone = new THREE.MeshStandardMaterial({ color: 0xcbbfa7, roughness: .9, map: grain });
+  const burgundy = new THREE.MeshStandardMaterial({ color: 0x5b1e2d, roughness: .75 });
 
   function mesh(geometry, material, x, y, z, parent = architecture) {
     const object = new THREE.Mesh(geometry, material);
@@ -119,6 +120,24 @@ export function createAcademy(host) {
     box(.94, .34, 2.2, x, 5.615, 0, stone);
     box(1.23, .13, 2.2, x, 5.99, 0, paleStone);
   }
+
+  // Open-bottom arches belong to the outline, not holes touching its edge.
+  const wall = new THREE.Shape();
+  wall.moveTo(-2.66, .59);
+  for (const x of [-1.03, 1.03]) {
+    wall.lineTo(x - .66, .59);
+    wall.lineTo(x - .66, 3.5);
+    wall.absarc(x, 3.5, .66, Math.PI, 0, true);
+    wall.lineTo(x + .66, .59);
+  }
+  wall.lineTo(2.66, .59);
+  wall.lineTo(2.66, 5.1);
+  wall.lineTo(-2.66, 5.1);
+  wall.closePath();
+  // Leave clearance behind the column bases/capitals and above the platform.
+  const backdrop = mesh(new THREE.ExtrudeGeometry(wall, { depth: .16, bevelEnabled: false, curveSegments: 32 }), burgundy, 0, 0, -1.85);
+  backdrop.name = 'academy-backdrop';
+
   const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .13 }));
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.y = -.012;
