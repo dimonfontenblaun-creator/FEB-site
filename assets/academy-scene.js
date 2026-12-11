@@ -41,7 +41,6 @@ export function createAcademy(host) {
   const stone = new THREE.MeshStandardMaterial({ color: 0xe9dfca, roughness: .88, map: grain, bumpMap: grain, bumpScale: .018 });
   const paleStone = new THREE.MeshStandardMaterial({ color: 0xf3ead9, roughness: .9, map: grain });
   const lowerStone = new THREE.MeshStandardMaterial({ color: 0xcbbfa7, roughness: .9, map: grain });
-  const burgundy = new THREE.MeshStandardMaterial({ color: 0x5b1e2d, roughness: .75 });
 
   function mesh(geometry, material, x, y, z, parent = architecture) {
     const object = new THREE.Mesh(geometry, material);
@@ -120,18 +119,6 @@ export function createAcademy(host) {
     box(.94, .34, 2.2, x, 5.615, 0, stone);
     box(1.23, .13, 2.2, x, 5.99, 0, paleStone);
   }
-  // The deep burgundy rear wall makes the open colonnade readable in soft light.
-  const wall = new THREE.Shape();
-  wall.moveTo(-2.66, .58);wall.lineTo(2.66, .58);wall.lineTo(2.66, 5.1);wall.lineTo(-2.66, 5.1);wall.closePath();
-  for (const x of [-1.03, 1.03]) {
-    const opening = new THREE.Path();
-    opening.moveTo(x - .66, .58);opening.lineTo(x - .66, 3.5);
-    opening.absarc(x, 3.5, .66, Math.PI, 0, true);
-    opening.lineTo(x + .66, .58);opening.closePath();
-    wall.holes.push(opening);
-  }
-  mesh(new THREE.ExtrudeGeometry(wall, { depth: .16, bevelEnabled: false, curveSegments: 32 }), burgundy, 0, 0, -1.65);
-
   const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .13 }));
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.y = -.012;
