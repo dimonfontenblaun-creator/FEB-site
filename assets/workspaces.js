@@ -97,62 +97,7 @@ function initializeComments() {
   });
 }
 
-function initializeEconomicsLab() {
-  const lab = document.querySelector('[data-economics-lab]');
-  if (!lab) return;
-  const form = lab.querySelector('form');form.hidden = false;
-  let rows = [];
-  function render() {
-    const inflation = Number(form.elements.inflation.value), income = Number(form.elements.income.value);
-    const basket = 110 * (1 + inflation / 100), salary = 100 + income;
-    const purchasing = (salary / basket - 1) * 100;
-    lab.querySelector('[data-inflation-value]').textContent = `${inflation}%`;
-    lab.querySelector('[data-income-value]').textContent = `${income}%`;
-    lab.querySelector('[data-basket-result]').textContent = number(basket, 2);
-    lab.querySelector('[data-income-result]').textContent = number(salary, 2);
-    lab.querySelector('[data-purchasing-result]').textContent = `${purchasing > 0 ? '+' : ''}${number(purchasing, 2)}%`;
-    lab.querySelector('[data-lab-explanation]').textContent = `${purchasing >= 0 ? 'Доход позволяет купить больше' : 'Доход позволяет купить меньше'} прежней корзины: ${number(Math.abs(purchasing), 2)}% ${purchasing >= 0 ? 'сверх' : 'ниже'} исходного уровня. Сравниваем доход с ценой той же корзины.`;
-    lab.querySelector('[data-basket-bar]').style.height = `${basket / 140 * 100}%`;
-    lab.querySelector('[data-income-bar]').style.height = `${salary / 140 * 100}%`;
-    rows = [['Базовый период', 100, 100], ['Второй период', 110, ''], ['Третий период', basket.toFixed(2), salary.toFixed(2)]];
-  }
-  form.addEventListener('input', render);
-  form.addEventListener('reset', () => setTimeout(render, 0));
-  lab.querySelector('[data-export-economics]').addEventListener('click', () => downloadCsv('FEB-basket-model.csv', [['Период', 'Корзина', 'Доход'], ...rows]));
-  render();
-}
-
-function initializeBusinessLab() {
-  const lab = document.querySelector('[data-business-lab]');
-  if (!lab) return;
-  const form = lab.querySelector('form');form.hidden = false;
-  function render() {
-    const fields = ['price', 'variable', 'fixed', 'orders'];
-    if (fields.some(name => form.elements[name].value === '' || !form.elements[name].validity.valid)) {
-      lab.querySelector('[data-business-explanation]').textContent = 'Заполните все четыре поля неотрицательными числами в указанных пределах.';
-      ['margin', 'breakeven', 'profit'].forEach(name => { lab.querySelector(`[data-business-${name}]`).textContent = '—'; });return;
-    }
-    const [price, variable, fixed, orders] = fields.map(name => Number(form.elements[name].value));
-    const margin = price - variable, profit = margin * orders - fixed;
-    lab.querySelector('[data-business-margin]').textContent = `${number(margin, 2)} ₽`;
-    lab.querySelector('[data-business-breakeven]').textContent = fixed === 0 ? '0 заказов' : margin > 0 ? `${number(Math.ceil(fixed / margin))} заказов` : 'Не достигается';
-    lab.querySelector('[data-business-profit]').textContent = `${number(profit, 2)} ₽`;
-    lab.querySelector('[data-business-explanation]').textContent = margin <= 0 ? 'Каждый заказ не покрывает переменные расходы. Увеличение объёма не решит эту проблему: нужно менять цену или затраты.' : `Каждый заказ даёт ${number(margin, 2)} ₽ на покрытие постоянных затрат. При ${number(orders)} заказах ${profit >= 0 ? 'остаётся' : 'не хватает'} ${number(Math.abs(profit), 2)} ₽.`;
-  }
-  form.addEventListener('input', render);form.addEventListener('reset', () => setTimeout(render, 0));render();
-  const checklist = document.querySelector('[data-pilot-checklist]');
-  if (checklist) {
-    const key = 'feb-rebook-pilot-v1';
-    const stored = readLocal(key, []);
-    const inputs = [...checklist.querySelectorAll('input')];
-    inputs.forEach((input, i) => { input.checked = Array.isArray(stored) && stored[i] === true; });
-    const update = () => { checklist.querySelector('output').textContent = `${inputs.filter(input => input.checked).length} из ${inputs.length} шагов отмечено`; };
-    checklist.addEventListener('change', () => { const saved = saveLocal(key, inputs.map(input => input.checked));update();checklist.querySelector('[role="status"]').textContent = saved ? 'Сохранено в этом браузере.' : 'Изменения доступны только в этой сессии.'; });
-    checklist.hidden = false;update();
-  }
-}
-
-initializeAccount();initializeComments();initializeEconomicsLab();initializeBusinessLab();
+initializeAccount();initializeComments();
 document.querySelectorAll('[data-export-research]').forEach(button => {
   const article = researchArticles.find(item => item.id === button.dataset.exportResearch);
   if (!article) return;
@@ -160,4 +105,28 @@ document.querySelectorAll('[data-export-research]').forEach(button => {
   button.addEventListener('click', () => downloadCsv(`FEB-${article.id}.csv`, [['Показатель', 'Условное значение'], ...article.data.map(item => [item.label, item.value])]));
 });
 const sceneHost = document.querySelector('[data-department-scene]');
-if (sceneHost) import('./department-scenes.js').then(({ createDepartmentScene }) => createDepartmentScene(sceneHost)).catch(() => { sceneHost.dataset.renderMode = 'illustration'; });
+if (sceneHost) {
+  let visible = false, started = false, timer = 0;
+  const earliest = performance.now() + 1800;
+  const load = () => {
+    timer = 0;
+    if (!visible || document.hidden || started) return;
+    started = true;
+    import('./department-scenes.js').then(({ createDepartmentScene }) => createDepartmentScene(sceneHost)).catch(() => {
+      sceneHost.dataset.renderMode = 'illustration';
+    });
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (visible && !started && !document.hidden) timer = setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1000 });
+      else load();
+    }, Math.max(0, earliest - performance.now()));
+  };
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (visible) sceneHost.classList.add('department-scene-visible');
+    schedule();
+  }, { threshold: .12 }).observe(sceneHost);
+  document.addEventListener('visibilitychange', schedule);
+}

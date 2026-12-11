@@ -57,3 +57,32 @@
 @media(max-width:380px){.economics-page .department-hero-copy h1{font-size:clamp(38px,11.8vw,43px)}}
 
 .workspace-form>.workspace-link{justify-self:start}.lab-layout .workspace-actions{display:flex;flex-wrap:wrap;gap:12px 24px}@media(max-width:700px){.lab-layout .workspace-actions{flex-direction:column;align-items:flex-start}.lab-layout .workspace-actions>.workspace-link{margin-top:0}}
+
+/* The poster and canvas share the same camera framing to avoid a loading jump. */
+.department-scene-fallback{inset:auto 0;top:50%;height:auto;transform:translateY(-50%);visibility:visible!important;opacity:1;transition:opacity .9s ease}
+.department-scene canvas{opacity:0;transition:opacity .9s ease}
+.department-scene-ready canvas{opacity:1}
+.department-scene-ready .department-scene-fallback{opacity:0}
+@media(prefers-reduced-motion:no-preference){.department-scene-visible{animation:sculpture-arrival 1.3s .25s both}@keyframes sculpture-arrival{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){.department-scene canvas,.department-scene-fallback{transition:none}}
+.business-case .case-artifact{padding:42px 32px 25px;min-height:570px;position:relative}
+.case-board{width:100%;color:var(--burgundy)}
+.case-board-kicker{font-size:10px;font-weight:600;letter-spacing:.16em;margin:0 0 30px}
+.case-books{height:220px;display:flex;align-items:center;justify-content:center;perspective:900px;margin:15px 0 35px}
+.case-book{width:48%;max-width:175px;height:210px;background:var(--burgundy);color:var(--ivory);padding:19px 15px 15px 20px;display:flex;flex-direction:column;justify-content:space-between;border-left:7px solid #411521;box-shadow:8px 11px 0 -3px #f7f5ef,12px 19px 22px #3b232322;transform:rotate(-9deg) rotateY(-12deg)}
+.case-book:nth-child(2){background:#cfbb89;color:#3e2e25;border-left-color:#b09a66;transform:translate(-3px,18px) rotate(9deg) rotateY(-12deg)}
+.case-book>span{font-size:9px;letter-spacing:.14em;line-height:1.6}.case-book>strong{font:23px/1.3 var(--serif);font-weight:500}.case-book>small{font-size:8px;letter-spacing:.08em}
+.case-board h3{font:38px/1.2 var(--serif);margin:0 0 25px}.case-exchange{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #5b1e2d38;padding-top:20px;font-size:12px}.case-board-note{font-size:11px;margin:18px 0 0;color:#695a4d}
+.business-case .artifact-caption{font-size:11px;line-height:1.6;margin:26px 0 0;color:#65584a}
+.case-tochka .case-artifact{background:#e8dfb8}
+.case-receipt{padding:30px 27px;background:var(--ivory);color:var(--charcoal);box-shadow:0 18px 32px #493b231f;transform:rotate(2deg);width:100%;max-width:370px;margin:auto;position:relative}
+.case-receipt:after{content:"";position:absolute;bottom:-8px;left:0;right:0;height:9px;background:linear-gradient(135deg,var(--ivory) 25%,transparent 25%) -9px 0,linear-gradient(225deg,var(--ivory) 25%,transparent 25%) -9px 0;background-size:18px 18px}
+.case-receipt-top{display:flex;justify-content:space-between;border-bottom:1px dashed #81735b;padding-bottom:18px;align-items:center}.case-receipt-top>span:first-child{font-size:22px;font-weight:600;letter-spacing:.13em}.case-receipt-top>span:last-child{font-size:11px}.case-receipt>p{font-size:12px;margin:23px 0 4px}.case-receipt-price{font:76px/1.2 var(--serif);color:var(--burgundy);font-weight:500}.case-receipt-price>span{font-size:30px}
+.case-receipt dl{margin:23px 0}.case-receipt dl>div{display:flex;justify-content:space-between;gap:15px;font-size:13px;padding:8px 0}.case-receipt dd{margin:0;white-space:nowrap}.case-receipt-total{border-top:1px dashed #81735b;margin-top:12px;padding-top:17px!important;color:var(--burgundy);font-weight:600}
+.case-receipt-equation{border-top:1px solid #b0a58e;display:flex;align-items:center;gap:18px;padding-top:20px}.case-receipt-equation>strong{font:48px/1 var(--serif);font-weight:500}.case-receipt-equation>span{font-size:11px;line-height:1.6}.case-receipt .case-receipt-foot{font-size:10px;text-align:center;margin:25px 0 0;letter-spacing:.04em}
+.case-research-map{color:var(--ivory)}.case-lablink .artifact-caption{color:#e0c7bf}.case-map-orbit{height:150px;position:relative;width:210px;margin:0 auto 30px}.case-map-orbit:before,.case-map-orbit:after{content:"";position:absolute;inset:15px 0;border:1px solid #e8d8ae80;border-radius:50%;transform:rotate(-28deg)}.case-map-orbit:after{transform:rotate(40deg)}.case-map-orbit>span{position:absolute;left:72px;top:28px;font:80px/1 var(--serif);color:#e8d8ae}.case-map-orbit>i{position:absolute;right:9px;top:40px;width:13px;height:13px;background:#e8d8ae;border-radius:50%}.case-map-orbit>b{position:absolute;bottom:0;left:15px;font-size:23px;font-weight:400}.case-research-map h3{font:38px/1.22 var(--serif);margin:0 0 30px}.case-research-map h3 em{font-weight:400;color:#e8d8ae}.case-research-map ol{list-style:none;padding:0;margin:0}.case-research-map li{display:flex;gap:18px;padding:15px 0;border-top:1px solid #ffffff32}.case-research-map li>span{font-size:11px;color:#e8d8ae;padding-top:3px}.case-research-map li strong{font-size:14px;font-weight:500}.case-research-map li p{font-size:12px;line-height:1.6;margin:5px 0 0;color:#e0c7bf}
+@media(min-width:1101px){.business-case .case-artifact{position:sticky;top:100px}.case-tochka .case-story{grid-column:2;grid-row:1}.case-tochka .case-artifact{grid-column:1;grid-row:1}}
+@media(max-width:1100px){.business-case .case-artifact{padding:30px 22px 22px}.case-board h3,.case-research-map h3{font-size:33px}.case-book>strong{font-size:20px}.case-receipt{padding:25px 20px}}
+@media(max-width:700px){.business-case .case-artifact{min-height:0;padding:32px 25px 25px}.case-grid{gap:28px}.case-books{height:215px}.case-board h3,.case-research-map h3{font-size:35px}.case-receipt{max-width:330px}.case-tochka .case-artifact{padding:35px 28px}.case-research-map{width:100%}.case-book>strong{font-size:21px}}
+@media(max-width:360px){.business-case .case-artifact{padding-inline:19px}.case-exchange{font-size:10px}.case-book{padding-left:12px;padding-right:10px}.case-book>strong{font-size:18px}.case-receipt-equation{gap:10px}}
+@media(prefers-reduced-motion:reduce){.case-receipt,.case-book{transform:none}}
