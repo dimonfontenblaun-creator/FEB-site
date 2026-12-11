@@ -2,5 +2,6 @@
 docs/
 output/
 tmp/
+scripts/
 AGENTS.md
 assets/*.png
