@@ -60,15 +60,23 @@ function initializeResearch() {
   const entries = [...library.querySelectorAll('[data-category]')];
   const controls = library.querySelector('[data-research-controls]');
   controls.hidden = false;
-  controls.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+  const search = library.querySelector('[data-research-search]');
+  let selected = 'all';
+  if (search) search.hidden = false;
+  function filter() {
+    const query = search?.querySelector('input').value.trim().toLocaleLowerCase('ru') || '';
     let visible = 0;
     entries.forEach(entry => {
-      entry.hidden = button.dataset.filter !== 'all' && entry.dataset.category !== button.dataset.filter;
+      entry.hidden = (selected !== 'all' && entry.dataset.category !== selected) || !entry.textContent.toLocaleLowerCase('ru').includes(query);
       if (!entry.hidden) visible++;
     });
-    controls.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    controls.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === selected)));
     library.querySelector('[data-filter-status]').textContent = `Материалов в подборке: ${visible}.`;
-  }));
+    const empty = library.querySelector('[data-research-empty]');
+    if (empty) empty.hidden = visible > 0;
+  }
+  controls.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { selected = button.dataset.filter;filter(); }));
+  search?.querySelector('input').addEventListener('input', filter);
 }
 
 if (typeof document !== 'undefined') {

@@ -5,6 +5,8 @@ export function createAcademy(host) {
   const smallScreen = matchMedia('(max-width: 700px)');
   const button = document.querySelector('.motion-control');
   const chapters = [...document.querySelectorAll('[data-scene]')];
+  const motto = document.querySelector('.scene-motto');
+  const mottos = { finance: 'Think like an investor.', economics: 'Understand like an economist.', business: 'Build like an entrepreneur.' };
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-6, 6, 5, -5, .1, 80);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -213,6 +215,10 @@ export function createAcademy(host) {
       const progress = Math.max(-1, Math.min(1, (center - rect.top - rect.height / 2) / innerHeight));
       const visibility = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight * .35), rect.bottom / (innerHeight * .35)));
       target = { ...poses[nearest.dataset.scene], opacity: visibility };
+      if (motto) {
+        motto.querySelector('span').textContent = mottos[nearest.dataset.scene] || '';
+        motto.hidden = !mottos[nearest.dataset.scene];
+      }
       if (!paused) target.rotation += progress * .12;
     }
     if (paused || smallScreen.matches) current = { ...target };
@@ -229,6 +235,10 @@ export function createAcademy(host) {
     }
     host.style.left = `${current.left}%`;
     host.style.opacity = String(current.opacity);
+    if (motto) {
+      motto.style.left = `${current.left}%`;
+      motto.style.opacity = String(current.opacity);
+    }
     architecture.rotation.y = current.rotation + (!paused && !smallScreen.matches ? pointerX * .025 : 0);
     camera.position.set(current.cameraX, current.cameraY + (!paused ? pointerY * .12 : 0), 11);
     camera.lookAt(0, current.targetY, 0);
@@ -252,6 +262,7 @@ export function createAcademy(host) {
     event.preventDefault();alive = false;cancelAnimationFrame(frame);
     host.classList.remove('scene-ready');host.closest('.academy').classList.remove('has-scene');host.dataset.renderMode = 'illustration';
     host.style.opacity = '1';if (button) button.hidden = true;
+    if (motto) motto.hidden = true;
   });
   resize();
 }
